@@ -352,6 +352,8 @@ defaults = {
     "category": "All",
     "selected_product": None,
     "recently_viewed": [],
+    "product_reviews": {},
+    "saved_addresses": [],
 }
 
 for key, value in defaults.items():
@@ -503,6 +505,20 @@ def calculate_bill():
 
     return subtotal, discount_amount, tax, grand_total
 
+
+def get_product_rating(name):
+
+    reviews = st.session_state.product_reviews.get(name, [])
+
+    if not reviews:
+        return 0, 0
+
+    average_rating = sum(
+        review["rating"] for review in reviews
+    ) / len(reviews)
+
+    return average_rating, len(reviews)
+
 # =====================================================
 # PDF INVOICE GENERATION
 # =====================================================
@@ -559,6 +575,9 @@ def generate_invoice(order):
         ["Customer:", order["customer"]],
         ["Email:", order["email"]],
         ["Phone:", order["phone"]],
+        ["Address Type:", order.get("address_label", "Not specified")],
+        ["Recipient:", order.get("delivery_recipient", order["customer"])],
+        ["Delivery Phone:", order.get("delivery_phone", order["phone"])],
         ["Address:", order["address"]],
         ["Payment Method:", order["payment"]]
     ]
@@ -1081,6 +1100,79 @@ elif st.session_state.page == "Product Details":
                 use_container_width=True
             )
 
+            # ==========================================
+            # PRODUCT RATINGS AND REVIEWS
+            # ==========================================
+
+            average_rating, total_reviews = get_product_rating(name)
+
+            st.subheader("⭐ Customer Ratings")
+
+            if total_reviews > 0:
+
+                st.markdown(
+                    f"### ⭐ {average_rating:.1f} / 5"
+                )
+
+                st.caption(
+                    f"Based on {total_reviews} customer reviews"
+                )
+
+            else:
+
+                st.info("This product has not been reviewed yet.")
+
+            st.divider()
+
+            st.write("### ✍️ Write a Review")
+
+            with st.form(f"review_form_{name}"):
+
+                reviewer_name = st.text_input(
+                    "Your Name",
+                    key=f"reviewer_{name}"
+                )
+
+                rating = st.select_slider(
+                    "Your Rating",
+                    options=[1, 2, 3, 4, 5],
+                    value=5,
+                    format_func=lambda x: "⭐" * x
+                )
+
+                review_text = st.text_area(
+                    "Write your experience",
+                    key=f"review_text_{name}",
+                    placeholder="Share your experience with this product..."
+                )
+
+                submit_review = st.form_submit_button(
+                    "Submit Review",
+                    use_container_width=True
+                )
+
+                if submit_review:
+
+                    if not reviewer_name.strip() or not review_text.strip():
+
+                        st.error("Please enter your name and review.")
+
+                    else:
+
+                        if name not in st.session_state.product_reviews:
+                            st.session_state.product_reviews[name] = []
+
+                        st.session_state.product_reviews[name].append({
+                            "customer": reviewer_name.strip(),
+                            "rating": rating,
+                            "review": review_text.strip(),
+                            "date": datetime.now().strftime("%d-%m-%Y")
+                        })
+
+                        st.success("Your review has been submitted!")
+
+                        st.rerun()
+
         with col2:
 
             st.subheader(product["name"])
@@ -1094,6 +1186,37 @@ elif st.session_state.page == "Product Details":
             )
 
             st.write(product["description"])
+
+
+            # ==========================================
+            # DISPLAY CUSTOMER REVIEWS
+            # ==========================================
+
+            st.write("### 💬 Customer Feedback")
+
+            reviews = st.session_state.product_reviews.get(name, [])
+
+            if reviews:
+
+                for review in reversed(reviews):
+
+                    with st.container(border=True):
+
+                        st.write(
+                            f"**{review['customer']}**"
+                        )
+
+                        st.write(
+                            "⭐" * review["rating"]
+                        )
+
+                        st.write(review["review"])
+
+                        st.caption(review["date"])
+
+            else:
+
+                st.caption("Be the first customer to review this product!")
 
             st.divider()
 
@@ -1463,6 +1586,144 @@ elif st.session_state.page == "Checkout":
 
     st.title("💳 Checkout")
 
+    # ==========================================
+    # DELIVERY ADDRESS MANAGEMENT
+    # ==========================================
+
+    st.subheader("📍 My Delivery Addresses")
+
+    # Display saved addresses
+
+    if st.session_state.saved_addresses:
+
+        for index, address in enumerate(
+            st.session_state.saved_addresses
+        ):
+
+            with st.container(border=True):
+
+                col1, col2 = st.columns([4, 1])
+
+                with col1:
+
+                    st.write(f"**{address['label']}**")
+
+                    st.write(address["recipient"])
+                    st.write(address["phone"])
+                    st.write(address["full_address"])
+
+                    if address["default"]:
+                        st.success("⭐ Default Address")
+
+                with col2:
+
+                    if not address["default"]:
+
+                        if st.button(
+                            "Set Default",
+                            key=f"default_address_{index}"
+                        ):
+
+                            for saved in st.session_state.saved_addresses:
+                                saved["default"] = False
+
+                            address["default"] = True
+
+                            st.rerun()
+
+                    if st.button(
+                        "Delete",
+                        key=f"delete_address_{index}"
+                    ):
+
+                        st.session_state.saved_addresses.pop(index)
+
+                        # Make the first remaining address default
+                        if st.session_state.saved_addresses and not any(
+                            a["default"]
+                            for a in st.session_state.saved_addresses
+                        ):
+                            st.session_state.saved_addresses[0]["default"] = True
+
+                        st.rerun()
+
+    else:
+
+        st.info("You haven't saved any delivery addresses yet.")
+
+
+    # ==========================================
+    # ADD NEW ADDRESS
+    # ==========================================
+
+    with st.expander("➕ Add a New Delivery Address"):
+
+        with st.form("add_address_form"):
+
+            address_label = st.selectbox(
+                "Address Type",
+                ["Home", "College", "Office", "Other"]
+            )
+
+            recipient = st.text_input("Recipient Name")
+
+            address_phone = st.text_input("Contact Number")
+
+            full_address = st.text_area(
+                "Complete Address",
+                placeholder="House number, street, city, state and PIN code"
+            )
+
+            set_default = st.checkbox(
+                "Set as default address",
+                value=not bool(st.session_state.saved_addresses)
+            )
+
+            save_address = st.form_submit_button(
+                "Save Address",
+                use_container_width=True
+            )
+
+            if save_address:
+
+                if not all([
+                    recipient.strip(),
+                    address_phone.strip(),
+                    full_address.strip()
+                ]):
+
+                    st.error("Please complete all address details.")
+
+                elif not address_phone.isdigit() or len(address_phone) != 10:
+
+                    st.error("Enter a valid 10-digit contact number.")
+
+                else:
+
+                    if set_default:
+                        for saved in st.session_state.saved_addresses:
+                            saved["default"] = False
+
+                    new_address = {
+                        "label": address_label,
+                        "recipient": recipient.strip(),
+                        "phone": address_phone,
+                        "full_address": full_address.strip(),
+                        "default": (
+                            set_default
+                            or not st.session_state.saved_addresses
+                        )
+                    }
+
+                    st.session_state.saved_addresses.append(new_address)
+
+                    st.success("Address saved successfully!")
+
+                    st.rerun()
+
+
+    st.divider()
+
     if not st.session_state.cart:
 
         st.warning("Your cart is empty. Add products before checkout.")
@@ -1517,9 +1778,44 @@ elif st.session_state.page == "Checkout":
                 "Phone Number"
             )
 
-            address = st.text_area(
-                "Delivery Address"
-            )
+            # Select saved delivery address
+
+            if st.session_state.saved_addresses:
+
+                default_index = next(
+                    (
+                        i for i, address in enumerate(
+                            st.session_state.saved_addresses
+                        )
+                        if address["default"]
+                    ),
+                    0
+                )
+
+                selected_address_index = st.selectbox(
+                    "Select Delivery Address",
+
+                    range(len(st.session_state.saved_addresses)),
+
+                    index=default_index,
+
+                    format_func=lambda i: (
+                        f"{st.session_state.saved_addresses[i]['label']} - "
+                        f"{st.session_state.saved_addresses[i]['full_address']}"
+                    )
+                )
+
+                address = st.session_state.saved_addresses[
+                    selected_address_index
+                ]["full_address"]
+
+            else:
+
+                st.warning(
+                    "Please add a delivery address above before checkout."
+                )
+
+                address = ""
 
             payment_method = st.selectbox(
                 "Payment Method",
@@ -1543,7 +1839,7 @@ elif st.session_state.page == "Checkout":
                     email.strip(),
                     phone.strip(),
                     address.strip()
-                ]):
+                ]) or not st.session_state.saved_addresses:
 
                     st.error(
                         "Please fill in all customer details."
@@ -1572,6 +1868,24 @@ elif st.session_state.page == "Checkout":
                         "email": email,
                         "phone": phone,
                         "address": address,
+
+                        "address_label": (
+                            st.session_state.saved_addresses[
+                                selected_address_index
+                            ]["label"]
+                        ),
+
+                        "delivery_recipient": (
+                            st.session_state.saved_addresses[
+                                selected_address_index
+                            ]["recipient"]
+                        ),
+
+                        "delivery_phone": (
+                            st.session_state.saved_addresses[
+                                selected_address_index
+                            ]["phone"]
+                        ),
                         "payment": payment_method,
                         "items": [
                             {
@@ -1939,3 +2253,4 @@ Developed with Python &amp; Streamlit
 </small>
 </div>
 """, unsafe_allow_html=True)
+
