@@ -1,4 +1,5 @@
 import base64
+import json
 from operator import sub
 from pathlib import Path
 import streamlit as st
@@ -360,6 +361,109 @@ for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
+
+# =====================================================
+# 4A. PERSISTENT JSON FILE STORAGE
+# =====================================================
+
+DATA_FILE = Path(__file__).parent / "shopsmart_data.json"
+
+
+def save_data():
+
+    data = {
+        "cart": st.session_state.cart,
+        "wishlist": st.session_state.wishlist,
+        "discount": st.session_state.discount,
+        "coupon": st.session_state.coupon,
+        "orders": st.session_state.orders,
+        "recently_viewed": st.session_state.recently_viewed,
+        "product_reviews": st.session_state.product_reviews,
+        "saved_addresses": st.session_state.saved_addresses,
+        "last_order": st.session_state.get("last_order"),
+
+        # Save updated product stock
+        "product_stock": {
+            name: product["stock"]
+            for name, product in products.items()
+        }
+    }
+
+    try:
+
+        temp_file = DATA_FILE.with_suffix(".tmp")
+
+        with open(temp_file, "w", encoding="utf-8") as file:
+
+            json.dump(
+                data,
+                file,
+                indent=4,
+                ensure_ascii=False
+            )
+
+        # Replace the old file safely
+        temp_file.replace(DATA_FILE)
+
+    except (OSError, TypeError) as error:
+
+        st.error(f"Unable to save ShopSmart data: {error}")
+
+
+def load_data():
+
+    if not DATA_FILE.exists():
+        return
+
+    try:
+
+        with open(DATA_FILE, "r", encoding="utf-8") as file:
+
+            data = json.load(file)
+
+        # Restore application information
+        saved_keys = [
+            "cart",
+            "wishlist",
+            "discount",
+            "coupon",
+            "orders",
+            "recently_viewed",
+            "product_reviews",
+            "saved_addresses"
+        ]
+
+        for key in saved_keys:
+
+            if key in data:
+                st.session_state[key] = data[key]
+
+        # Restore latest order ID
+        if data.get("last_order"):
+            st.session_state.last_order = data["last_order"]
+
+        # Restore product stock
+        saved_stock = data.get("product_stock", {})
+
+        for name, stock in saved_stock.items():
+
+            if name in products and isinstance(stock, int) and stock >= 0:
+
+                products[name]["stock"] = stock
+
+    except (OSError, json.JSONDecodeError, TypeError, ValueError) as error:
+
+        st.warning(f"Unable to load previous ShopSmart data: {error}")
+
+
+# Load saved information only once per session
+if not st.session_state.get("_persistent_data_loaded", False):
+
+    load_data()
+
+    st.session_state["_persistent_data_loaded"] = True
+
+
 # =====================================================
 # 5. HELPER FUNCTIONS
 # =====================================================
@@ -413,6 +517,8 @@ def add_to_cart(name):
 
     st.session_state.cart[name] = cart_quantity + 1
 
+    save_data()
+
     return True
 
 
@@ -426,7 +532,7 @@ def toggle_wishlist(name):
 
         st.session_state.wishlist.append(name)
 
-
+    save_data()
 
 def change_quantity(name, amount):
 
@@ -452,6 +558,8 @@ def change_quantity(name, amount):
         st.session_state.discount = 0
         st.session_state.coupon = ""
 
+    save_data()
+
 
 def remove_from_cart(name):
 
@@ -461,6 +569,7 @@ def remove_from_cart(name):
     if not st.session_state.cart:
         st.session_state.discount = 0
         st.session_state.coupon = ""
+    save_data()
 
 
 def clear_cart():
@@ -468,6 +577,8 @@ def clear_cart():
     st.session_state.cart = {}
     st.session_state.discount = 0
     st.session_state.coupon = ""
+
+    save_data()
 
 
 def calculate_bill():
@@ -729,6 +840,8 @@ def confirm_order_dialog(order):
 
             # Store the latest order ID
             st.session_state.last_order = order["order_id"]
+
+            save_data()
 
             # Navigate to Orders page
             go_to("Orders")
@@ -1084,6 +1197,7 @@ elif st.session_state.page == "Product Details":
         st.session_state.recently_viewed = (
             st.session_state.recently_viewed[:5]
         )
+        save_data()
 
         product = products[name]
 
@@ -1169,6 +1283,8 @@ elif st.session_state.page == "Product Details":
                             "date": datetime.now().strftime("%d-%m-%Y")
                         })
 
+                        save_data()
+
                         st.success("Your review has been submitted!")
 
                         st.rerun()
@@ -1250,6 +1366,8 @@ elif st.session_state.page == "Product Details":
                         f"{product['name']} added to cart!"
                     )
 
+                    save_data()
+
                 st.rerun()
 
             is_wishlisted = name in st.session_state.wishlist
@@ -1262,6 +1380,7 @@ elif st.session_state.page == "Product Details":
             ):
 
                 toggle_wishlist(name)
+                save_data()
                 st.rerun()
 
         st.divider()
@@ -1338,6 +1457,7 @@ elif st.session_state.page == "Wishlist":
                         f"{product['name']} added to cart!"
                     )
 
+                    save_data()
                     st.rerun()
 
                 if st.button(
@@ -1347,6 +1467,7 @@ elif st.session_state.page == "Wishlist":
                 ):
 
                     toggle_wishlist(name)
+                    save_data()
                     st.rerun()
 
             st.divider()
@@ -1442,6 +1563,7 @@ elif st.session_state.page == "Cart":
                     key=f"remove_{name}"
                 ):
                     remove_from_cart(name)
+                    save_data()
                     st.rerun()
 
             st.divider()
@@ -1513,6 +1635,8 @@ elif st.session_state.page == "Cart":
 
                     st.session_state.coupon = coupon_code
 
+                    save_data()
+
                     st.success(
                         f"Congratulations! {coupon_code} applied successfully."
                     )
@@ -1533,6 +1657,7 @@ elif st.session_state.page == "Cart":
                 st.session_state.coupon = ""
                 st.session_state.discount = 0
 
+                save_data()
                 st.rerun()
 
 
@@ -1628,6 +1753,7 @@ elif st.session_state.page == "Checkout":
                                 saved["default"] = False
 
                             address["default"] = True
+                            save_data()
 
                             st.rerun()
 
@@ -1637,6 +1763,7 @@ elif st.session_state.page == "Checkout":
                     ):
 
                         st.session_state.saved_addresses.pop(index)
+                        save_data()
 
                         # Make the first remaining address default
                         if st.session_state.saved_addresses and not any(
@@ -1716,6 +1843,7 @@ elif st.session_state.page == "Checkout":
                     }
 
                     st.session_state.saved_addresses.append(new_address)
+                    save_data()
 
                     st.success("Address saved successfully!")
 
@@ -2204,6 +2332,7 @@ elif st.session_state.page == "Track Order":
         ):
 
             order["status"] = new_status
+            save_data()
 
             st.success(
                 "Order status updated successfully!"
@@ -2254,3 +2383,8 @@ Developed with Python &amp; Streamlit
 </div>
 """, unsafe_allow_html=True)
 
+# =====================================================
+# 15. AUTOMATIC DATA SAVE
+# =====================================================
+
+save_data()
