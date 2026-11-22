@@ -1140,7 +1140,7 @@ if st.session_state.page == "Home":
 
             recent_products = st.session_state.recently_viewed
 
-            columns = st.columns(len(recent_products))
+            columns = st.columns(5)
 
             for i, recent_name in enumerate(recent_products):
 
@@ -1148,25 +1148,61 @@ if st.session_state.page == "Home":
 
                 with columns[i]:
 
-                    st.image(
-                        recent_product["image"],
-                        use_container_width=True
-                    )
-
-                    st.markdown(f"**{recent_product['name']}**")
-
-                    st.write(money(recent_product["price"]))
-
-                    if st.button(
-                        "View Details",
-                        key=f"recent_details_{recent_name}"
+                    with st.container(
+                        border=True,
+                        height=350
                     ):
 
-                        st.session_state.selected_product = recent_name
+                        # Uniform product image
+                        st.markdown(
+                            f"""
+                            <div style="
+                                width:100%;
+                                height:130px;
+                                overflow:hidden;
+                                border-radius:10px;
+                                margin-bottom:12px;
+                            ">
+                                <img src="{recent_product['image']}"
+                                    style="
+                                        width:100%;
+                                        height:130px;
+                                        object-fit:cover;
+                                        object-position:center;
+                                    ">
+                            </div>
+                            """,
+                            unsafe_allow_html=True
+                        )
 
-                        go_to("Product Details")
+                        # Product name
+                        st.markdown(
+                            f"**{recent_product['name']}**"
+                        )
 
-                        st.rerun()
+                        # Category
+                        st.caption(recent_product["category"])
+
+                        # Price
+                        st.markdown(
+                            f"<div class='product-price' "
+                            f"style='font-size:18px;'>"
+                            f"{money(recent_product['price'])}</div>",
+                            unsafe_allow_html=True
+                        )
+
+                        # View Details button
+                        if st.button(
+                            "View Details",
+                            key=f"recent_details_{recent_name}",
+                            use_container_width=True
+                        ):
+
+                            st.session_state.selected_product = recent_name
+
+                            go_to("Product Details")
+
+                            st.rerun()
 
 
 # =====================================================
