@@ -51,7 +51,7 @@ coupons = {
         "description": "Get 25% OFF on purchases above ₹5,000"
     }
 }
-applied_discount = 0   # percent currently applied
+applied_coupon = ""  # coupon code currently applied
 
 # Cart is a list of items; each item is a dictionary
 cart = []
@@ -64,7 +64,16 @@ def show_products():
 def add_item():
     name = input("\nEnter product name: ").lower()
     if name in products:
-        qty = int(input("Enter quantity: "))
+        try:
+            qty = int(input("Enter quantity: "))
+        except ValueError:
+            print("Please enter a valid whole number.")
+            return
+
+        if qty <= 0:
+            print("Quantity must be greater than zero.")
+            return
+
         for item in cart:
             if item["name"] == name:       # already in cart
                 item["qty"] = item["qty"] + qty
@@ -80,7 +89,15 @@ def remove_item():
 
     for item in cart:
         if item["name"] == name:
-            qty = int(input("Enter quantity to remove: "))
+            try:
+                qty = int(input("Enter quantity to remove: "))
+            except ValueError:
+                print("Please enter a valid whole number.")
+                return
+
+            if qty <= 0:
+                print("Quantity must be greater than zero.")
+                return
 
             if qty < item["qty"]:
                 item["qty"] -= qty
@@ -99,11 +116,23 @@ def remove_item():
     print("Item not in cart.")
 
 def apply_coupon():
-    global applied_discount
+    global applied_coupon
+
     code = input("\nEnter coupon code: ").upper()
+
     if code in coupons:
-        applied_discount = coupons[code]
-        print(applied_discount, "% discount applied.")
+        subtotal = sum(
+            item["price"] * item["qty"] for item in cart
+        )
+
+        if subtotal < coupons[code]["min_purchase"]:
+            print("Minimum purchase required:",
+                  coupons[code]["min_purchase"])
+            return
+
+        applied_coupon = code
+        print("Coupon", code, "applied successfully.")
+
     else:
         print("Invalid coupon.")
 
@@ -116,10 +145,17 @@ def show_cart():
         print(" ", item["name"], "x", item["qty"], "=", item["price"] * item["qty"])
 
 def show_total():
+    global applied_coupon
+
     subtotal = 0
     for item in cart:
         subtotal = subtotal + item["price"] * item["qty"]
-    discount = subtotal * applied_discount / 100
+        if applied_coupon:
+            discount = subtotal * coupons[applied_coupon]["discount"] / 100
+            if discount > coupons[applied_coupon]["max_discount"]:
+                discount = coupons[applied_coupon]["max_discount"]
+    else:
+        discount = 0
     after_discount = subtotal - discount
     tax = after_discount * TAX_RATE
     total = after_discount + tax

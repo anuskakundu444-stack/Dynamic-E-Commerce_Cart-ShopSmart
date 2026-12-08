@@ -2,6 +2,7 @@ import base64
 import json
 from operator import sub
 from pathlib import Path
+from click import style
 import streamlit as st
 from datetime import datetime, timedelta
 import uuid
@@ -18,6 +19,7 @@ from reportlab.platypus import (
     TableStyle
 )
 
+
 # =====================================================
 # 1. PAGE CONFIGURATION
 # =====================================================
@@ -29,130 +31,389 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
 # =====================================================
-# 2. CUSTOM CSS
+# THEME SWITCH - LIGHT / DARK MODE
 # =====================================================
 
-st.markdown("""
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
+
+st.sidebar.markdown("### Appearance")
+
+st.sidebar.toggle(
+    "🌙 Dark Mode",
+    key="dark_mode"
+)
+
+if st.session_state.dark_mode:
+    theme = "Dark"
+else:
+    theme = "Light"
+
+
+# =====================================================
+# 2. CUSTOM CSS & THEME CONFIGURATION
+# =====================================================
+
+if theme == "Dark":
+    BG_COLOR = "#0b1120"
+    SIDEBAR_COLOR = "#111827"
+    CARD_COLOR = "#1e293b"
+    TEXT_COLOR = "#f8fafc"
+    MUTED_COLOR = "#94a3b8"
+    BORDER_COLOR = "#334155"
+    INPUT_COLOR = "#0f172a"
+    ACCENT_COLOR = "#3b82f6"
+    ACCENT_HOVER = "#2563eb"
+    BTN_COLOR = "#3b82f6"
+    BTN_HOVER = "#2563eb"
+    BTN_SHADOW = "rgba(37, 99, 235, 0.45)"
+    HERO_BG = "radial-gradient(circle at top right, #3b82f6 0%, #1d4ed8 45%, #0f172a 100%)"
+    HERO_SUBTEXT = "#e0e7ff"
+    HERO_SHADOW = "0 16px 32px -8px rgba(29, 78, 216, 0.35)"
+    SHADOW_SM = "0 4px 6px -1px rgba(0, 0, 0, 0.35)"
+    SHADOW_LG = "0 12px 24px -4px rgba(0, 0, 0, 0.5)"
+else:
+    BG_COLOR = "#f8fafc"
+    SIDEBAR_COLOR = "#ffffff"
+    CARD_COLOR = "#ffffff"
+    TEXT_COLOR = "#0f172a"
+    MUTED_COLOR = "#64748b"
+    BORDER_COLOR = "#e2e8f0"
+    INPUT_COLOR = "#ffffff"
+    ACCENT_COLOR = "#2563eb"
+    ACCENT_HOVER = "#1d4ed8"
+    BTN_COLOR = "#bd3845"
+    BTN_HOVER = "#a32c38"
+    BTN_SHADOW = "rgba(189, 56, 69, 0.35)"
+    HERO_BG = "radial-gradient(circle at top right, #e11d48 0%, #bd3845 48%, #4c0519 100%)"
+    HERO_SUBTEXT = "#ffe4e6"
+    HERO_SHADOW = "0 16px 32px -8px rgba(189, 56, 69, 0.35)"
+    SHADOW_SM = "0 2px 8px -2px rgba(15, 23, 42, 0.06)"
+    SHADOW_LG = "0 12px 24px -6px rgba(15, 23, 42, 0.12)"
+
+
+st.markdown(f"""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* =================================
-   GENERAL WEBSITE BACKGROUND
-================================= */
+:root {{
+    --app-bg: {BG_COLOR};
+    --app-text: {TEXT_COLOR};
+    --sidebar-bg: {SIDEBAR_COLOR};
+    --card-bg: {CARD_COLOR};
+    --muted-text: {MUTED_COLOR};
+    --border-color: {BORDER_COLOR};
+    --input-bg: {INPUT_COLOR};
+    --accent: {ACCENT_COLOR};
+    --accent-hover: {ACCENT_HOVER};
+    --btn-accent: {BTN_COLOR};
+    --btn-hover: {BTN_HOVER};
+    --btn-shadow: {BTN_SHADOW};
+    --hero-bg: {HERO_BG};
+    --hero-subtext: {HERO_SUBTEXT};
+    --hero-shadow: {HERO_SHADOW};
+    --shadow-sm: {SHADOW_SM};
+    --shadow-lg: {SHADOW_LG};
+}}
 
-.stApp {
-    background-color: #f7f9fc;
-}
+/* =====================================================
+   BASE & TYPOGRAPHY
+   ===================================================== */
 
-.block-container {
+html, body, [class*="css"] {{
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}}
+
+.stApp,
+[data-testid="stAppViewContainer"] {{
+    background-color: var(--app-bg) !important;
+    color: var(--app-text) !important;
+}}
+
+.block-container {{
     padding-top: 2rem;
-    padding-bottom: 3rem;
-    max-width: 1250px;
-}
+    padding-bottom: 3.5rem;
+    max-width: 1280px;
+}}
 
-/* =================================
-   SIDEBAR
-================================= */
+/* Custom Scrollbar */
+::-webkit-scrollbar {{
+    width: 8px;
+    height: 8px;
+}}
+::-webkit-scrollbar-track {{
+    background: var(--app-bg);
+}}
+::-webkit-scrollbar-thumb {{
+    background: var(--border-color);
+    border-radius: 999px;
+}}
+::-webkit-scrollbar-thumb:hover {{
+    background: var(--muted-text);
+}}
 
-[data-testid="stSidebar"] {
-    background-color: #ffffff;
-}
+/* =====================================================
+   SIDEBAR & HEADER
+   ===================================================== */
 
-/* =================================
-   HERO SECTION
-================================= */
+[data-testid="stSidebar"] > div:first-child {{
+    background-color: var(--sidebar-bg) !important;
+    border-right: 1px solid var(--border-color);
+}}
 
-.hero {
-    background: linear-gradient(120deg, #172554, #2563eb);
-    padding: 35px;
-    border-radius: 18px;
-    color: white;
-    margin-bottom: 25px;
-}
+[data-testid="stSidebar"] {{
+    color: var(--app-text);
+}}
 
-.hero h1 {
-    color: white;
-    font-size: 38px;
-}
+[data-testid="stHeader"] {{
+    background-color: transparent !important;
+    backdrop-filter: blur(8px);
+}}
 
-.hero p {
-    color: #dbeafe;
-    font-size: 16px;
-}
+/* =====================================================
+   TEXT & HEADINGS
+   ===================================================== */
 
-/* =================================
-   PRODUCT CARDS
-================================= */
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
+    color: var(--app-text);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}}
 
-div[class*="st-key-product_card_"] {
-    height: 480px !important;
-    min-height: 480px !important;
+.stApp p, .stApp label, .stApp li, .stApp span {{
+    color: var(--app-text);
+}}
+
+[data-testid="stCaptionContainer"],
+.stCaption,
+.small-text {{
+    color: var(--muted-text) !important;
+    font-size: 0.82rem;
+}}
+
+/* =====================================================
+   CONTAINERS & INPUTS
+   ===================================================== */
+
+[data-testid="stVerticalBlockBorderWrapper"] {{
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color) !important;
+    border-radius: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}}
+
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"],
+.stMultiSelect div[data-baseweb="select"] {{
+    background-color: var(--input-bg) !important;
+    color: var(--app-text) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 10px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}}
+
+.stTextInput input:focus,
+.stNumberInput input:focus,
+.stTextArea textarea:focus,
+.stSelectbox div[data-baseweb="select"]:focus-within,
+.stMultiSelect div[data-baseweb="select"]:focus-within {{
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2) !important;
+}}
+
+/* Dropdown Popover */
+[data-baseweb="popover"],
+[data-baseweb="menu"] {{
+    background-color: var(--card-bg) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--shadow-lg) !important;
+}}
+
+[data-baseweb="menu"] * {{
+    color: var(--app-text) !important;
+}}
+
+/* =====================================================
+   BUTTONS (REGULAR & FORM SUBMIT)
+   ===================================================== */
+
+.stButton button,
+.stDownloadButton button,
+[data-testid="stFormSubmitButton"] button {{
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-color);
+    background-color: var(--card-bg);
+    color: var(--app-text);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}}
+
+.stButton button:hover,
+.stDownloadButton button:hover,
+[data-testid="stFormSubmitButton"] button:hover {{
+    border-color: var(--btn-accent);
+    color: var(--btn-accent);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+}}
+
+/* Primary & Form Submit Button Styling */
+.stButton button[kind="primary"],
+.stDownloadButton button[kind="primary"],
+[data-testid="stFormSubmitButton"] button {{
+    background: linear-gradient(135deg, var(--btn-accent), var(--btn-hover)) !important;
+    color: #ffffff !important;
+    border: none !important;
+}}
+
+.stButton button[kind="primary"] p,
+.stButton button[kind="primary"] span,
+.stDownloadButton button[kind="primary"] p,
+.stDownloadButton button[kind="primary"] span,
+[data-testid="stFormSubmitButton"] button p,
+[data-testid="stFormSubmitButton"] button span {{
+    color: #ffffff !important;
+}}
+
+.stButton button[kind="primary"]:hover,
+.stDownloadButton button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] button:hover {{
+    filter: brightness(1.08);
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px -2px var(--btn-shadow);
+}}
+
+hr {{
+    border-color: var(--border-color) !important;
+    margin: 1.5rem 0;
+}}
+
+/* =====================================================
+   HERO BANNER
+   ===================================================== */
+
+.hero {{
+    position: relative;
+    overflow: hidden;
+    background: var(--hero-bg);
+    padding: 42px 40px;
+    border-radius: 20px;
+    color: #ffffff;
+    margin-bottom: 28px;
+    box-shadow: var(--hero-shadow);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}}
+
+.stApp .hero h1,
+.stApp .hero h2,
+.stApp .hero h3 {{
+    color: #ffffff !important;
+    font-size: 2.35rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.03em;
+}}
+
+.stApp .hero p {{
+    color: var(--hero-subtext) !important;
+    font-size: 1.05rem;
+    max-width: 650px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}}
+
+/* =====================================================
+   PRODUCT CARDS & IMAGES
+   ===================================================== */
+
+div[class*="st-key-product_card_"],
+.product-card {{
+    height: 490px !important;
+    min-height: 490px !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
     box-sizing: border-box;
     overflow: hidden;
-    border-radius: 14px;
-}
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease;
+}}
 
-/* =================================
-   UNIFORM PRODUCT IMAGES
-================================= */
+div[class*="st-key-product_card_"]:hover,
+.product-card:hover {{
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--accent);
+}}
 
-.product-image-box {
+.product-image-box {{
     width: 100%;
-    height: 180px;
+    height: 190px;
     overflow: hidden;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    background-color: #f8fafc;
-}
+    border-radius: 12px;
+    margin-bottom: 14px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+}}
 
-.product-image-box img {
+.product-image-box img {{
     display: block;
     width: 100%;
-    height: 180px;
+    height: 100%;
     object-fit: cover;
     object-position: center;
-    border-radius: 10px;
-}
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}}
 
-/* =================================
-   PRODUCT DESCRIPTION
-================================= */
+div[class*="st-key-product_card_"]:hover .product-image-box img,
+.product-card:hover .product-image-box img {{
+    transform: scale(1.06);
+}}
 
-div[class*="st-key-product_card_"] [data-testid="stMarkdownContainer"] p {
-    min-height: 45px;
-}
+/* Clamp product description cleanly to 2 lines */
+div[class*="st-key-product_card_"] [data-testid="stMarkdownContainer"] p {{
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 44px;
+    line-height: 1.45;
+    color: var(--muted-text);
+    font-size: 0.9rem;
+}}
 
-/* =================================
-   PRODUCT PRICE
-================================= */
+.product-price {{
+    color: var(--accent) !important;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}}
 
-.product-price {
-    color: #2563eb;
-    font-size: 23px;
-    font-weight: bold;
-}
-
-/* =================================
-   SMALL TEXT
-================================= */
-
-.small-text {
-    color: #64748b;
-    font-size: 13px;
-}
-
-/* =================================
-   PRODUCT CARD DESIGN
-================================= */
-
-.product-card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 12px;
-}
-
+/* Optional Category / Status Pill */
+.badge {{
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14);
+    color: var(--accent) !important;
+}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -923,7 +1184,7 @@ header_col1, header_col2 = st.columns([4, 1])
 with header_col1:
 
     st.markdown(
-        f"<h2 style='color:#172554;'>"
+        f"<h2 style='color:{TEXT_COLOR};'>"
         f"Welcome to ShopSmart 👋</h2>",
         unsafe_allow_html=True
     )

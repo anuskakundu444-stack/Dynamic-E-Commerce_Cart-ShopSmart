@@ -1,6 +1,5 @@
 {
     "cart": {
-        "mouse": 1,
         "pen": 1
     },
     "wishlist": [
@@ -51,6 +50,7 @@
         }
     ],
     "recently_viewed": [
+        "laptop",
         "microphone",
         "bluetooth speaker"
     ],
