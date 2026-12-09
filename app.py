@@ -33,7 +33,7 @@ st.set_page_config(
 
 
 # =====================================================
-# 2. THEME SWITCH - LIGHT / DARK MODE
+# THEME SWITCH - LIGHT / DARK MODE
 # =====================================================
 
 if "dark_mode" not in st.session_state:
@@ -53,7 +53,7 @@ else:
 
 
 # =====================================================
-# 3. CUSTOM CSS & THEME CONFIGURATION
+# 2. CUSTOM CSS & THEME CONFIGURATION
 # =====================================================
 
 if theme == "Dark":
@@ -118,9 +118,9 @@ st.markdown(f"""
     --shadow-lg: {SHADOW_LG};
 }}
 
-# =====================================================
-#  BASE & TYPOGRAPHY
-# =====================================================
+/* =====================================================
+   BASE & TYPOGRAPHY
+   ===================================================== */
 
 html, body, [class*="css"] {{
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -155,9 +155,9 @@ html, body, [class*="css"] {{
     background: var(--muted-text);
 }}
 
-# =====================================================
-#  SIDEBAR & HEADER
-# ===================================================== 
+/* =====================================================
+   SIDEBAR & HEADER
+   ===================================================== */
 
 [data-testid="stSidebar"] > div:first-child {{
     background-color: var(--sidebar-bg) !important;
@@ -173,9 +173,9 @@ html, body, [class*="css"] {{
     backdrop-filter: blur(8px);
 }}
 
-# =====================================================
-#  TEXT & HEADINGS
-# ===================================================== 
+/* =====================================================
+   TEXT & HEADINGS
+   ===================================================== */
 
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
     color: var(--app-text);
@@ -194,9 +194,9 @@ html, body, [class*="css"] {{
     font-size: 0.82rem;
 }}
 
-# =====================================================
-#  CONTAINERS & INPUTS
-# ===================================================== 
+/* =====================================================
+   CONTAINERS & INPUTS
+   ===================================================== */
 
 [data-testid="stVerticalBlockBorderWrapper"] {{
     background-color: var(--card-bg);
@@ -240,9 +240,9 @@ html, body, [class*="css"] {{
     color: var(--app-text) !important;
 }}
 
-# =====================================================
-#  BUTTONS (REGULAR & FORM SUBMIT)
-# =====================================================
+/* =====================================================
+   BUTTONS (REGULAR & FORM SUBMIT)
+   ===================================================== */
 
 .stButton button,
 .stDownloadButton button,
@@ -297,9 +297,9 @@ hr {{
     margin: 1.5rem 0;
 }}
 
-# =====================================================
-#  HERO BANNER
-# ===================================================== 
+/* =====================================================
+   HERO BANNER
+   ===================================================== */
 
 .hero {{
     position: relative;
@@ -331,9 +331,9 @@ hr {{
     margin-bottom: 0;
 }}
 
-# =====================================================
-#  PRODUCT CARDS & IMAGES
-# ===================================================== 
+/* =====================================================
+   PRODUCT CARDS & IMAGES
+   ===================================================== */
 
 div[class*="st-key-product_card_"],
 .product-card {{
@@ -419,7 +419,7 @@ div[class*="st-key-product_card_"] [data-testid="stMarkdownContainer"] p {{
 
 
 # =====================================================
-# 4. PRODUCT DATABASE
+# 3. PRODUCT DATABASE
 # =====================================================
 
 products = {
@@ -600,7 +600,7 @@ categories = [
 ]
 
 # =====================================================
-# 5. SESSION STATE
+# 4. SESSION STATE
 # =====================================================
 
 defaults = {
@@ -624,7 +624,7 @@ for key, value in defaults.items():
 
 
 # =====================================================
-# 6. PERSISTENT JSON FILE STORAGE
+# 4A. PERSISTENT JSON FILE STORAGE
 # =====================================================
 
 DATA_FILE = Path(__file__).parent / "shopsmart_data.json"
@@ -726,7 +726,7 @@ if not st.session_state.get("_persistent_data_loaded", False):
 
 
 # =====================================================
-# 7. HELPER FUNCTIONS
+# 5. HELPER FUNCTIONS
 # =====================================================
 
 def money(amount):
@@ -892,7 +892,7 @@ def get_product_rating(name):
     return average_rating, len(reviews)
 
 # =====================================================
-# 8. PDF INVOICE GENERATION
+# PDF INVOICE GENERATION
 # =====================================================
 
 def generate_invoice(order):
@@ -1123,7 +1123,7 @@ def go_to(page):
 
 
 # =====================================================
-# 9. SIDEBAR NAVIGATION
+# 6. SIDEBAR NAVIGATION
 # =====================================================
 
 with st.sidebar:
@@ -1175,7 +1175,7 @@ with st.sidebar:
 
 
 # =====================================================
-# 10. TOP HEADER
+# 7. TOP HEADER
 # =====================================================
 
 header_col1, header_col2 = st.columns([4, 1])
@@ -1199,7 +1199,7 @@ st.divider()
 
 
 # =====================================================
-# 11. HOME PAGE
+# 8. HOME PAGE
 # =====================================================
 
 if st.session_state.page == "Home":
@@ -1466,7 +1466,7 @@ if st.session_state.page == "Home":
 
 
 # =====================================================
-# 12. PRODUCT DETAILS PAGE
+# PRODUCT DETAILS PAGE
 # =====================================================
 
 elif st.session_state.page == "Product Details":
@@ -1688,7 +1688,7 @@ elif st.session_state.page == "Product Details":
 
 
 # =====================================================
-# 13. WISHLIST PAGE
+# 9. WISHLIST PAGE
 # =====================================================
 
 elif st.session_state.page == "Wishlist":
@@ -1770,7 +1770,7 @@ elif st.session_state.page == "Wishlist":
 
 
 # =====================================================
-# 14. CART PAGE
+# 10. CART PAGE
 # =====================================================
 
 elif st.session_state.page == "Cart":
@@ -2000,7 +2000,7 @@ elif st.session_state.page == "Cart":
 
 
 # =====================================================
-# 15. CHECKOUT PAGE
+# 11. CHECKOUT PAGE
 # =====================================================
 
 elif st.session_state.page == "Checkout":
@@ -2345,7 +2345,7 @@ elif st.session_state.page == "Checkout":
 
 
 # =====================================================
-# 16. ORDER HISTORY PAGE
+# 12. ORDER HISTORY PAGE
 # =====================================================
 
 elif st.session_state.page == "Orders":
@@ -2459,8 +2459,8 @@ elif st.session_state.page == "Orders":
 
 
 # =====================================================
-# 17. FOOTER
-# ====================================================
+# 14. FOOTER
+# =====================================================
 
 
 
@@ -2491,7 +2491,7 @@ Developed with Python &amp; Streamlit
 """, unsafe_allow_html=True)
 
 # =====================================================
-# 18. AUTOMATIC DATA SAVE
+# 15. AUTOMATIC DATA SAVE
 # =====================================================
 
 save_data()
