@@ -33,7 +33,7 @@ st.set_page_config(
 
 
 # =====================================================
-# THEME SWITCH - LIGHT / DARK MODE
+# 2. THEME SWITCH - LIGHT / DARK MODE
 # =====================================================
 
 if "dark_mode" not in st.session_state:
@@ -53,7 +53,7 @@ else:
 
 
 # =====================================================
-# 2. CUSTOM CSS & THEME CONFIGURATION
+# 3. CUSTOM CSS & THEME CONFIGURATION
 # =====================================================
 
 if theme == "Dark":
@@ -118,9 +118,9 @@ st.markdown(f"""
     --shadow-lg: {SHADOW_LG};
 }}
 
-/* =====================================================
-   BASE & TYPOGRAPHY
-   ===================================================== */
+# =====================================================
+#  BASE & TYPOGRAPHY
+# =====================================================
 
 html, body, [class*="css"] {{
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -155,9 +155,9 @@ html, body, [class*="css"] {{
     background: var(--muted-text);
 }}
 
-/* =====================================================
-   SIDEBAR & HEADER
-   ===================================================== */
+# =====================================================
+#  SIDEBAR & HEADER
+# ===================================================== 
 
 [data-testid="stSidebar"] > div:first-child {{
     background-color: var(--sidebar-bg) !important;
@@ -173,9 +173,9 @@ html, body, [class*="css"] {{
     backdrop-filter: blur(8px);
 }}
 
-/* =====================================================
-   TEXT & HEADINGS
-   ===================================================== */
+# =====================================================
+#  TEXT & HEADINGS
+# ===================================================== 
 
 .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{
     color: var(--app-text);
@@ -194,9 +194,9 @@ html, body, [class*="css"] {{
     font-size: 0.82rem;
 }}
 
-/* =====================================================
-   CONTAINERS & INPUTS
-   ===================================================== */
+# =====================================================
+#  CONTAINERS & INPUTS
+# ===================================================== 
 
 [data-testid="stVerticalBlockBorderWrapper"] {{
     background-color: var(--card-bg);
@@ -240,9 +240,9 @@ html, body, [class*="css"] {{
     color: var(--app-text) !important;
 }}
 
-/* =====================================================
-   BUTTONS (REGULAR & FORM SUBMIT)
-   ===================================================== */
+# =====================================================
+#  BUTTONS (REGULAR & FORM SUBMIT)
+# =====================================================
 
 .stButton button,
 .stDownloadButton button,
@@ -297,9 +297,9 @@ hr {{
     margin: 1.5rem 0;
 }}
 
-/* =====================================================
-   HERO BANNER
-   ===================================================== */
+# =====================================================
+#  HERO BANNER
+# ===================================================== 
 
 .hero {{
     position: relative;
@@ -331,9 +331,9 @@ hr {{
     margin-bottom: 0;
 }}
 
-/* =====================================================
-   PRODUCT CARDS & IMAGES
-   ===================================================== */
+# =====================================================
+#  PRODUCT CARDS & IMAGES
+# ===================================================== 
 
 div[class*="st-key-product_card_"],
 .product-card {{
@@ -419,7 +419,7 @@ div[class*="st-key-product_card_"] [data-testid="stMarkdownContainer"] p {{
 
 
 # =====================================================
-# 3. PRODUCT DATABASE
+# 4. PRODUCT DATABASE
 # =====================================================
 
 products = {
@@ -600,7 +600,7 @@ categories = [
 ]
 
 # =====================================================
-# 4. SESSION STATE
+# 5. SESSION STATE
 # =====================================================
 
 defaults = {
@@ -624,7 +624,7 @@ for key, value in defaults.items():
 
 
 # =====================================================
-# 4A. PERSISTENT JSON FILE STORAGE
+# 6. PERSISTENT JSON FILE STORAGE
 # =====================================================
 
 DATA_FILE = Path(__file__).parent / "shopsmart_data.json"
@@ -726,7 +726,7 @@ if not st.session_state.get("_persistent_data_loaded", False):
 
 
 # =====================================================
-# 5. HELPER FUNCTIONS
+# 7. HELPER FUNCTIONS
 # =====================================================
 
 def money(amount):
@@ -892,7 +892,7 @@ def get_product_rating(name):
     return average_rating, len(reviews)
 
 # =====================================================
-# PDF INVOICE GENERATION
+# 8. PDF INVOICE GENERATION
 # =====================================================
 
 def generate_invoice(order):
@@ -1123,7 +1123,7 @@ def go_to(page):
 
 
 # =====================================================
-# 6. SIDEBAR NAVIGATION
+# 9. SIDEBAR NAVIGATION
 # =====================================================
 
 with st.sidebar:
@@ -1141,8 +1141,7 @@ with st.sidebar:
         "Wishlist": "❤️ My Wishlist",
         "Cart": "🛒 My Cart",
         "Checkout": "💳 Checkout",
-        "Orders": "📦 Order History",
-        "Track Order": "🚚 Track My Order"
+        "Orders": "📦 Order History"
     }
 
     for page, label in menu.items():
@@ -1176,7 +1175,7 @@ with st.sidebar:
 
 
 # =====================================================
-# 7. TOP HEADER
+# 10. TOP HEADER
 # =====================================================
 
 header_col1, header_col2 = st.columns([4, 1])
@@ -1200,7 +1199,7 @@ st.divider()
 
 
 # =====================================================
-# 8. HOME PAGE
+# 11. HOME PAGE
 # =====================================================
 
 if st.session_state.page == "Home":
@@ -1467,7 +1466,7 @@ if st.session_state.page == "Home":
 
 
 # =====================================================
-# PRODUCT DETAILS PAGE
+# 12. PRODUCT DETAILS PAGE
 # =====================================================
 
 elif st.session_state.page == "Product Details":
@@ -1689,7 +1688,7 @@ elif st.session_state.page == "Product Details":
 
 
 # =====================================================
-# 9. WISHLIST PAGE
+# 13. WISHLIST PAGE
 # =====================================================
 
 elif st.session_state.page == "Wishlist":
@@ -1771,7 +1770,7 @@ elif st.session_state.page == "Wishlist":
 
 
 # =====================================================
-# 10. CART PAGE
+# 14. CART PAGE
 # =====================================================
 
 elif st.session_state.page == "Cart":
@@ -2001,7 +2000,7 @@ elif st.session_state.page == "Cart":
 
 
 # =====================================================
-# 11. CHECKOUT PAGE
+# 15. CHECKOUT PAGE
 # =====================================================
 
 elif st.session_state.page == "Checkout":
@@ -2346,7 +2345,7 @@ elif st.session_state.page == "Checkout":
 
 
 # =====================================================
-# 12. ORDER HISTORY PAGE
+# 16. ORDER HISTORY PAGE
 # =====================================================
 
 elif st.session_state.page == "Orders":
@@ -2459,198 +2458,9 @@ elif st.session_state.page == "Orders":
                 )
 
 
-
 # =====================================================
-# 13. ORDER TRACKING PAGE
-# =====================================================
-
-elif st.session_state.page == "Track Order":
-
-    st.title("🚚 Track My Order")
-
-    st.write(
-        "Track your order and check its delivery progress."
-    )
-
-    st.divider()
-
-    # Check whether orders are available
-
-    if not st.session_state.orders:
-
-        st.info(
-            "You haven't placed any orders yet."
-        )
-
-        if st.button("Start Shopping"):
-
-            go_to("Home")
-            st.rerun()
-
-    else:
-
-        # Get all order IDs
-
-        order_ids = [
-            order["order_id"]
-            for order in st.session_state.orders
-        ]
-
-        # Select an order
-
-        selected_order_id = st.selectbox(
-            "Select Your Order",
-            order_ids
-        )
-
-        # Find the selected order
-
-        order = next(
-            o for o in st.session_state.orders
-            if o["order_id"] == selected_order_id
-        )
-
-        st.divider()
-
-        # Order information
-
-        st.subheader("📋 Order Information")
-
-        col1, col2 = st.columns(2)
-
-        with col1:
-
-            st.write("**Order ID:**")
-            st.write(order["order_id"])
-
-            st.write("**Order Date:**")
-            st.write(order["date"])
-
-        with col2:
-
-            st.write("**Customer:**")
-            st.write(order["customer"])
-
-            st.write("**Estimated Delivery:**")
-            st.write(
-                order.get(
-                    "estimated_delivery",
-                    "Not available"
-                )
-            )
-
-        st.divider()
-
-        # Current order status
-
-        st.subheader("📦 Current Order Status")
-
-        status_order = order.get(
-            "tracking_status",
-            [
-                "Order Placed",
-                "Processing",
-                "Shipped",
-                "Out for Delivery",
-                "Delivered"
-            ]
-        )
-
-        current_status = order.get(
-            "status",
-            "Order Placed"
-        )
-
-        current_index = status_order.index(current_status)
-
-        st.info(f"Current Status: {current_status}")
-
-        # Progress bar
-
-        progress = (
-            current_index + 1
-        ) / len(status_order)
-
-        st.progress(progress)
-
-        st.caption(
-            f"Delivery progress: "
-            f"{current_index + 1}/{len(status_order)} stages"
-        )
-
-        st.divider()
-
-        # Delivery timeline
-
-        st.subheader("🛣️ Delivery Timeline")
-
-        for index, status in enumerate(status_order):
-
-            if index < current_index:
-
-                st.success(
-                    f"✓ {status} — Completed"
-                )
-
-            elif index == current_index:
-
-                st.info(
-                    f"📦 {status} — Current Status"
-                )
-
-            else:
-
-                st.write(
-                    f"○ {status} — Pending"
-                )
-
-        st.divider()
-
-        # Demonstration status update control
-
-        st.subheader("⚙️ Demo Status Update")
-
-        st.caption(
-            "For demonstration purposes, update the order "
-            "status to simulate delivery progress."
-        )
-
-        new_status = st.selectbox(
-            "Update Delivery Status",
-            status_order,
-            index=current_index,
-            key=f"status_select_{order['order_id']}"
-        )
-
-        if st.button(
-            "Update Order Status",
-            key=f"update_status_{order['order_id']}",
-            use_container_width=True
-        ):
-
-            order["status"] = new_status
-            save_data()
-
-            st.success(
-                "Order status updated successfully!"
-            )
-
-            st.rerun()
-
-        st.divider()
-
-        if st.button(
-            "⬅️ Back to Home",
-            use_container_width=True
-        ):
-
-            go_to("Home")
-            st.rerun()
-
-
-# =====================================================
-# 14. FOOTER
-# =====================================================
+# 17. FOOTER
+# ====================================================
 
 
 
@@ -2681,7 +2491,7 @@ Developed with Python &amp; Streamlit
 """, unsafe_allow_html=True)
 
 # =====================================================
-# 15. AUTOMATIC DATA SAVE
+# 18. AUTOMATIC DATA SAVE
 # =====================================================
 
 save_data()
